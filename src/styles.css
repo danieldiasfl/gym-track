@@ -96,3 +96,39 @@
 .timer-strip button{border:0;border-radius:6px;background:#f0f4ec;color:#617b51;font-size:10px;font-weight:700;padding:6px 7px;cursor:pointer}
 .stretch-check{flex:0 0 28px;width:28px;height:28px}
 @media(max-width:700px){.timer-strip{top:62px;right:10px;gap:7px;padding:6px 8px}.timer-strip .timer-label{font-size:9px}.timer-strip strong{font-size:28px}}
+
+/* Ajustes Gym Track: histórico amplo, modo de edição e orientação de carga */
+.exercise-heading-actions{display:flex;align-items:center;gap:12px}
+.edit-mode-toggle{min-height:34px;padding:8px 11px;font-size:10px}
+.edit-mode-toggle.active{background:#edf5e7;border-color:#dce9d3;color:#557d3d}
+.exercise-row{flex-wrap:wrap}
+.exercise-main{display:block;text-align:left;border:0;background:transparent;padding:0;cursor:pointer}
+.last-load-line{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:7px;font-size:10px;color:#8a9484}
+.last-load-line b{color:#52634a;font-weight:800}
+.load-advice{font-size:9px;font-weight:800;border-radius:20px;padding:4px 8px}
+.load-advice.increase{background:#eaf5e7;color:#538b48}
+.load-advice.maintain{background:#f4f1e4;color:#927b3e}
+.load-advice.decrease{background:#f9ece8;color:#b66d5d}
+.exercise-history-hit{align-self:stretch;min-width:74px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:0;border-left:1px solid #edf0ea;background:transparent;color:#8a9782;padding:8px 13px;cursor:pointer;border-radius:0 9px 9px 0;font-size:9px;font-weight:700}
+.exercise-history-hit:hover,.exercise-history-hit.selected{background:#f3f7ef;color:#638b49}
+.exercise-actions.edit-actions{align-self:center;padding-left:9px;border-left:1px solid #edf0ea}
+.exercise-history-inline{flex-basis:100%;margin:5px 0 0 49px}
+@media(max-width:700px){
+ .exercise-heading-actions{gap:7px}
+ .exercise-heading-actions>span{font-size:10px;white-space:nowrap}
+ .exercise-history-hit{min-width:58px;padding:6px 8px}
+ .exercise-history-hit span{font-size:8px}
+ .exercise-row{gap:10px;padding:12px 10px}
+ .exercise-main{flex:1;min-width:0}
+ .exercise-history-inline{margin-left:42px}
+ .edit-mode-toggle{font-size:9px;padding:7px 8px}
+}
+/* Evita zoom por duplo toque e zoom automático ao focar campos no iPhone. */
+html,body,#root{touch-action:manipulation}
+button,a,[role="button"]{touch-action:manipulation}
+@media(max-width:700px){input,textarea,select{font-size:16px!important}}
+
+
+/* Arquivamento, importação CSV e sugestões de exercícios */
+.archive-tabs{display:flex;gap:6px;margin-top:8px}.archive-tabs button{border:1px solid #e5eae1;background:#fff;color:#84907e;border-radius:7px;padding:6px 10px;font-size:10px;font-weight:700}.archive-tabs button.active{background:#edf4e8;color:#587b43;border-color:#dce8d3}
+.csv-import{display:flex;flex-direction:column;gap:13px}.csv-import p,.csv-import small{font-size:12px;line-height:1.55;color:#788273}.csv-preview{max-height:190px;overflow:auto;border:1px solid #e8ece5;border-radius:9px;padding:7px 10px}.csv-preview>div{display:flex;justify-content:space-between;gap:12px;padding:7px 2px;border-bottom:1px solid #f0f2ee;font-size:11px}.csv-preview>div:last-child{border:0}.csv-preview span{color:#7f8979}.csv-error{color:#b85c4d!important}.workout-add-actions{display:flex;gap:9px;flex-wrap:wrap}

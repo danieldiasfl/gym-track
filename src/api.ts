@@ -12,6 +12,7 @@ export const api={
  createWorkout:(v:{id:string;userId:string;name:string;description:string;color:string;createdAt:string})=>post('/api/workouts',v),
  updateWorkout:(id:string,v:{name:string;description:string;color:string})=>req(`/api/workouts/${id}`,{method:'PATCH',body:JSON.stringify(v)}),
  deleteWorkout:(id:string)=>req(`/api/workouts/${id}`,{method:'DELETE'}),
+ setWorkoutArchived:(id:string,archived:boolean)=>req(`/api/workouts/${id}/archive`,{method:'PATCH',body:JSON.stringify({archived})}),
  createExercise:(v:Omit<Exercise,'position'> & {workoutId:string})=>post('/api/exercises',v),
  updateExercise:(id:string,v:Omit<Exercise,'id'|'position'>)=>req(`/api/exercises/${id}`,{method:'PATCH',body:JSON.stringify(v)}),
  deleteExercise:(id:string)=>req(`/api/exercises/${id}`,{method:'DELETE'}),

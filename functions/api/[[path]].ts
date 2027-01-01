@@ -11,14 +11,14 @@ async function body(r:Request){try{return await r.json() as Record<string,unknow
 async function state(db:DB){
  const [us,ws,es,ss,logs]=await Promise.all([
  db.prepare('SELECT id,name,initials FROM users ORDER BY created_at').all<any>(),
- db.prepare('SELECT id,user_id,name,description,color,position,created_at FROM workouts ORDER BY position,id').all<any>(),
+ db.prepare('SELECT id,user_id,name,description,color,position,created_at,archived FROM workouts ORDER BY position,id').all<any>(),
  db.prepare('SELECT id,workout_id,name,reps,load,notes,position FROM exercises ORDER BY position,id').all<any>(),
  db.prepare('SELECT id,workout_id,name,phase,position FROM stretches ORDER BY position,id').all<any>(),
  db.prepare(`SELECT l.*,e.name exercise_name,w.name workout_name FROM exercise_logs l JOIN exercises e ON e.id=l.exercise_id JOIN workouts w ON w.id=l.workout_id ORDER BY l.log_date DESC,l.updated_at DESC`).all<any>()
  ]);
  const exBy=new Map<string,any[]>();for(const e of es.results){const a=exBy.get(e.workout_id)||[];a.push({id:e.id,name:e.name,reps:e.reps,load:Number(e.load),notes:e.notes,position:e.position});exBy.set(e.workout_id,a)}
  const sBy=new Map<string,any[]>();for(const s of ss.results){const a=sBy.get(s.workout_id)||[];a.push({id:s.id,workoutId:s.workout_id,name:s.name,phase:s.phase,position:s.position});sBy.set(s.workout_id,a)}
- const wBy=new Map<string,any[]>();for(const w of ws.results){const a=wBy.get(w.user_id)||[];a.push({id:w.id,name:w.name,description:w.description,color:w.color,position:w.position,createdAt:w.created_at,exercises:exBy.get(w.id)||[],stretches:sBy.get(w.id)||[]});wBy.set(w.user_id,a)}
+ const wBy=new Map<string,any[]>();for(const w of ws.results){const a=wBy.get(w.user_id)||[];a.push({id:w.id,name:w.name,description:w.description,color:w.color,position:w.position,createdAt:w.created_at,archived:Boolean(w.archived),exercises:exBy.get(w.id)||[],stretches:sBy.get(w.id)||[]});wBy.set(w.user_id,a)}
  return {users:us.results.map(u=>({...u,workouts:wBy.get(u.id)||[]})),logs:logs.results.map(l=>({id:l.id,userId:l.user_id,workoutId:l.workout_id,exerciseId:l.exercise_id,date:l.log_date,reps:l.reps,load:Number(l.load),effort:l.effort,notes:l.notes,exerciseName:l.exercise_name,workoutName:l.workout_name}))};
 }
 async function handle(r:Request,db:DB){const p=new URL(r.url).pathname.split('/').filter(Boolean).slice(1),[res,key]=p,m=r.method;
@@ -26,6 +26,7 @@ async function handle(r:Request,db:DB){const p=new URL(r.url).pathname.split('/'
  if(m==='POST'&&res==='users'){const b=await body(r),uid=id(b.id),n=name(b.name,'Nome',32);await db.prepare('INSERT INTO users(id,name,initials) VALUES(?,?,?)').bind(uid,n,initials(n)).run();return json({ok:true},201)}
  if(m==='POST'&&res==='workouts'){const b=await body(r),wid=id(b.id),uid=id(b.userId),n=name(b.name,'Treino',40);const pos=await db.prepare('SELECT COALESCE(MAX(position),-1)+1 p FROM workouts WHERE user_id=?').bind(uid).first<any>();await db.prepare('INSERT INTO workouts(id,user_id,name,description,color,position,created_at) VALUES(?,?,?,?,?,?,?)').bind(wid,uid,n,str(b.description,80),str(b.color,20)||'violet',pos?.p??0,str(b.createdAt,10)).run();return json({ok:true},201)}
  if(m==='PATCH'&&res==='workouts'&&key){const b=await body(r);await db.prepare('UPDATE workouts SET name=?,description=?,color=? WHERE id=?').bind(name(b.name,'Treino',40),str(b.description,80),str(b.color,20),id(key)).run();return json({ok:true})}
+ if(m==='PATCH'&&res==='workouts'&&key&&p[2]==='archive'){const b=await body(r);await db.prepare('UPDATE workouts SET archived=? WHERE id=?').bind(b.archived?1:0,id(key)).run();return json({ok:true})}
  if(m==='DELETE'&&res==='workouts'&&key){await db.prepare('DELETE FROM workouts WHERE id=?').bind(id(key)).run();return json({ok:true})}
  if(m==='POST'&&res==='exercises'){const b=await body(r),eid=id(b.id),wid=id(b.workoutId),n=name(b.name,'Exercício');const load=Number(b.load);if(!Number.isFinite(load)||load<0)throw new HttpError(400,'Carga inválida.');const pos=await db.prepare('SELECT COALESCE(MAX(position),-1)+1 p FROM exercises WHERE workout_id=?').bind(wid).first<any>();await db.prepare('INSERT INTO exercises(id,workout_id,name,reps,load,notes,position) VALUES(?,?,?,?,?,?,?)').bind(eid,wid,n,name(b.reps,'Repetições',40),load,str(b.notes),pos?.p??0).run();return json({ok:true},201)}
  if(m==='PATCH'&&res==='exercises'&&key){const b=await body(r),load=Number(b.load);if(!Number.isFinite(load)||load<0)throw new HttpError(400,'Carga inválida.');await db.prepare('UPDATE exercises SET name=?,reps=?,load=?,notes=? WHERE id=?').bind(name(b.name,'Exercício'),name(b.reps,'Repetições',40),load,str(b.notes),id(key)).run();return json({ok:true})}
